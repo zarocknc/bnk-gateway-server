@@ -1,0 +1,18 @@
+# =====================================================================
+# bnk-gateway-server — configuración local (bootstrap)
+# =====================================================================
+# La config real (rutas lb://, Resilience4j, Eureka) vive en:
+#   bnk-config-repo/bnk-gateway-server.yml  (servida por Config Server)
+# Aquí solo se declara el bootstrap hacia Config Server. Si no está
+# disponible (fail-fast: false), el gateway arranca con esta config mínima.
+# =====================================================================
+
+spring:
+  application:
+    name: bnk-gateway-server
+  config:
+    import: "optional:configserver:http://localhost:8888"
+  cloud:
+    config:
+      fail-fast: false
+      profile: dev

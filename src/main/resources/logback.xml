@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration>
+    <!-- Appender de consola: logs legibles con timestamp, nivel, hilo y logger. -->
+    <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder>
+            <pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} %-5level [%thread] %logger{36} - %msg%n</pattern>
+        </encoder>
+    </appender>
+
+    <!-- Nivel raíz: INFO. -->
+    <root level="INFO">
+        <appender-ref ref="CONSOLE"/>
+    </root>
+
+    <!-- Paquetes propios de la plataforma BNK. -->
+    <logger name="com.bnk" level="DEBUG"/>
+
+    <!-- Spring Cloud Gateway (routing / filtros). -->
+    <logger name="org.springframework.cloud.gateway" level="INFO"/>
+</configuration>
