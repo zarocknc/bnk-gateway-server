@@ -26,6 +26,7 @@ class FallbackControllerTest {
             .expectStatus().isEqualTo(HttpStatus.SERVICE_UNAVAILABLE)
             .expectBody()
             .jsonPath("$.status").isEqualTo(503)
-            .jsonPath("$.error").isEqualTo("Service unavailable");
+            .jsonPath("$.error").isEqualTo("Service unavailable")
+            .jsonPath("$.message").isEqualTo("Try again later");
     }
 }

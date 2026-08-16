@@ -32,7 +32,8 @@ public class FallbackController {
     public Mono<Map<String, Object>> fallback() {
         return Mono.just(Map.of(
             "status", 503,
-            "error", "Service unavailable"
+            "error", "Service unavailable",
+            "message", "Try again later"
         ));
     }
 }

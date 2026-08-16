@@ -2,7 +2,6 @@ package com.bnk.gatewayserver;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
-import org.springframework.cloud.client.discovery.EnableDiscoveryClient;
 
 /**
  * Punto de entrada del <b>API Gateway</b> de la plataforma BNK.
@@ -19,7 +18,6 @@ import org.springframework.cloud.client.discovery.EnableDiscoveryClient;
  * @author BNK infra-builder
  */
 @SpringBootApplication
-@EnableDiscoveryClient
 public class GatewayServerApplication {
 
     /**

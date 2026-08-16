@@ -83,4 +83,4 @@ docker run -p 8080:8080 bnk-gateway-server
 | Clase | Tipo | Verifica |
 |-------|------|----------|
 | `GatewayServerApplicationTest` | `@SpringBootTest` | El contexto carga sin rutas/config externa |
-| `FallbackControllerTest` | `@WebFluxTest` | `/fallback` → 503 + `{"status":503,"error":"Service unavailable"}` |
+| `FallbackControllerTest` | `@WebFluxTest` | `/fallback` → 503 + `{"status":503,"error":"Service unavailable","message":"Try again later"}` |
