@@ -16,3 +16,15 @@ spring:
     config:
       fail-fast: false
       profile: dev
+
+# ---------------------------------------------------------------------
+# JWT (Part III) — fallback local para pruebas/hermético
+# ---------------------------------------------------------------------
+# Mismo valor que el application.yml compartido del Config Server (y que
+# bnk-auth-service.yml). Si el Config Server no está disponible, el gateway
+# arranca y valida con este secreto; los tests de contexto son herméticos.
+# ---------------------------------------------------------------------
+bnk:
+  jwt:
+    secret: bnk-auth-service-dev-secret-key-change-me-2025-part3-0123456789abcdef
+    expiration-ms: 3600000
