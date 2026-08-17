@@ -9,6 +9,7 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.reactive.EnableWebFluxSecurity;
 import org.springframework.security.config.web.server.ServerHttpSecurity;
+import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
 import org.springframework.security.oauth2.jwt.NimbusReactiveJwtDecoder;
 import org.springframework.security.oauth2.jwt.ReactiveJwtDecoder;
 import org.springframework.security.web.server.SecurityWebFilterChain;
@@ -18,7 +19,7 @@ import org.springframework.security.web.server.SecurityWebFilterChain;
  *
  * <p>Valida el JWT en el borde antes de enrutar hacia los microservicios de negocio.
  * Usa el esquema OAuth2 Resource Server (reactivo) con un {@link ReactiveJwtDecoder}
- * de firma simétrica HS256, de modo que el gateway acepta únicamente los tokens
+ * de firma simétrica HS512, de modo que el gateway acepta únicamente los tokens
  * emitidos por {@code bnk-auth-service} con el mismo secreto compartido
  * ({@code bnk.jwt.secret}).</p>
  *
@@ -53,18 +54,23 @@ public class SecurityConfig {
     }
 
     /**
-     * Decodificador reactivo de JWT HS256 (Nimbus) con el secreto compartido.
+     * Decodificador reactivo de JWT HS512 (Nimbus) con el secreto compartido.
      *
      * <p>Equivalente a {@code Keys.hmacShaKeyFor(...)} de jjwt: construye un
-     * {@link SecretKeySpec} {@code HmacSHA256} a partir de los bytes del secreto.</p>
+     * {@link SecretKeySpec} {@code HmacSHA512} a partir de los bytes del secreto.
+     * HS512 es el algoritmo que jjwt 0.12 selecciona automáticamente para
+     * secretos de 64 bytes (el tamaño de {@code bnk.jwt.secret}), por lo que el
+     * decoder debe validarlo con {@link MacAlgorithm#HS512}.</p>
      *
      * @return el {@link ReactiveJwtDecoder} de firma simétrica
      */
     @Bean
     public ReactiveJwtDecoder reactiveJwtDecoder() {
         SecretKey secretKey =
-            new SecretKeySpec(jwtSecret.getBytes(StandardCharsets.UTF_8), "HmacSHA256");
-        return NimbusReactiveJwtDecoder.withSecretKey(secretKey).build();
+            new SecretKeySpec(jwtSecret.getBytes(StandardCharsets.UTF_8), "HmacSHA512");
+        return NimbusReactiveJwtDecoder.withSecretKey(secretKey)
+            .macAlgorithm(MacAlgorithm.HS512)
+            .build();
     }
 
     /**

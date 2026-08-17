@@ -27,7 +27,8 @@ import org.springframework.test.web.reactive.server.WebTestClient;
  * para ser hermético; el secreto se lee del {@code application.yml} local (fallback).
  * Las rutas se vacían ({@code spring.cloud.gateway.routes=}) para evitar que el
  * gateway intente conectar con backends que no existen; las respuestas serán 404
- * (no hay ruta) o 403/401 (seguridad), según corresponda.</p>
+ * (no hay ruta) o 403/401 (seguridad), según corresponda. Los tokens válidos se
+ * firman con HS512, el mismo algoritmo que jjwt 0.12 elige en bnk-auth-service.</p>
  *
  * @author BNK infra-builder
  */
@@ -54,11 +55,13 @@ class SecurityConfigTest {
     void setUp() {
         webTestClient = WebTestClient.bindToServer().baseUrl("http://localhost:" + port).build();
         signingKey =
-                new SecretKeySpec(JWT_SECRET.getBytes(StandardCharsets.UTF_8), "HmacSHA256");
+                new SecretKeySpec(JWT_SECRET.getBytes(StandardCharsets.UTF_8), "HmacSHA512");
     }
 
     /**
-     * Genera un token HS256 JWT válido con el secreto compartido.
+     * Genera un token HS512 JWT válido con el secreto compartido (mismo
+     * algoritmo que selecciona jjwt 0.12 en bnk-auth-service para claves de
+     * 64 bytes).
      *
      * @param subject el "sub" del token (p. ej. un username)
      * @return el JWT compacto (JWS)
@@ -69,7 +72,7 @@ class SecurityConfigTest {
                 .subject(subject)
                 .issuedAt(new Date(nowMs))
                 .expiration(new Date(nowMs + 3600000))
-                .signWith(signingKey)
+                .signWith(signingKey, Jwts.SIG.HS512)
                 .compact();
     }
 
@@ -222,14 +225,16 @@ class SecurityConfigTest {
     @DisplayName("GET /clients con token firmado con secreto incorrecto → 401")
     void protectedPath_withWrongSecretToken_shouldReturn401() {
         SecretKey wrongKey =
-                new SecretKeySpec("wrong-secret-key-32-bytes-long!!!!!!".getBytes(StandardCharsets.UTF_8),
-                        "HmacSHA256");
+                new SecretKeySpec(
+                        "wrong-secret-key-with-more-than-64-bytes-just-for-hs512-testing!".getBytes(
+                                StandardCharsets.UTF_8),
+                        "HmacSHA512");
 
         String badToken = Jwts.builder()
                 .subject("testuser")
                 .issuedAt(new Date())
                 .expiration(new Date(System.currentTimeMillis() + 3600000))
-                .signWith(wrongKey)
+                .signWith(wrongKey, Jwts.SIG.HS512)
                 .compact();
 
         webTestClient.get()
